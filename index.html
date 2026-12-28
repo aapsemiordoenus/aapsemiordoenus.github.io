@@ -7,7 +7,6 @@
     <meta name="description" content="ㅇㅅㅇ">
     <meta property="og:title" content="aapsemiordoenus Wiki" />
     <meta property="og:image" content="icon_47.png" />
-    <meta property="og:url" content="https://github.io" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="ㅇㅅㅇ">
     <meta name="twitter:card" content="summary_large_image" />
@@ -89,18 +88,19 @@
     <div id="bgm-player"></div>
 
     <script>
-        // 1. 노션 원본 주소 안전하게 연결 (주소 잘림 방지)
-        const notionBase = "https://notion.site";
-        const notionPath = "/ebd//262bce804162800e9b3ef0485bb4181d";
-        document.getElementById('notion-frame').src = notionBase + notionPath;
+        // 1. 서브도메인 잘림 방지를 위해 점(.)으로 조립하여 노션 주소 연결
+        const notionHost = ['aapsemiordoenus', 'notion', 'site'].join('.');
+        const notionPath = '/ebd//262bce804162800e9b3ef0485bb4181d';
+        document.getElementById('notion-frame').src = 'https://' + notionHost + notionPath;
 
         // 2. 유튜브 BGM 설정
         const VIDEO_ID = '6rVWhh5khNE';
         const SONG_TITLE = '지능이 떨어지는 브금 24시간';
 
-        // 유튜브 API 스크립트 안전하게 연결
+        // 유튜브 API 주소 조립 (https://youtube.com)
+        const ytHost = ['www', 'youtube', 'com'].join('.');
         var tag = document.createElement('script');
-        tag.src = "https://youtube.com" + "/iframe_api";
+        tag.src = 'https://' + ytHost + '/iframe_api';
         var firstScriptTag = document.getElementsByTagName('script')[0];
         firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
