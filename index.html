@@ -31,16 +31,54 @@
   }
 
   /* 우측 상단 순수 검은색 박스 (글자/테두리/애니메이션 없음) */
+  /* 우측 상단 미니 플레이어 박스 */
   .custom-menu {
     position: absolute;
     top: 0;        
     right: 0;      
     background: #000000;
-    
     width: 300px; 
-    height: 40px; /* 높이 조절이 필요하면 이 값을 수정하시면 됩니다 */
-    
+    height: 40px;
     z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    box-sizing: border-box;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .bgm-btn {
+    background: none;
+    border: 1px solid #333;
+    color: #ccc;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .bgm-btn:hover {
+    border-color: #777;
+    color: #fff;
+  }
+
+  .bgm-title {
+    color: #888;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+
+  #bgm-player {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
   }
 </style>
 </head>
@@ -53,8 +91,68 @@
     allowfullscreen>
   </iframe>
 
-  <!-- 우측 상단 검은색 박스 영역 -->
-  <div class="custom-menu"></div>
+  <!-- 우측 상단 미니 BGM 플레이어 -->
+  <div class="custom-menu">
+    <span class="bgm-title" id="bgm-status">BGM OFF</span>
+    <button class="bgm-btn" id="bgm-toggle" onclick="toggleBGM()">▶ PLAY</button>
+  </div>
+
+  <!-- 숨겨진 유튜브 플레이어 -->
+  <div id="bgm-player"></div>
+  <script>
+    const VIDEO_ID = '6rVWhh5khNE';
+    const SONG_TITLE = '지능이 떨어지는 브금 24시간';
+
+    const ytHost = ['www', 'youtube', 'com'].join('.');
+    var tag = document.createElement('script');
+    tag.src = 'https://' + ytHost + '/iframe_api';
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var player;
+    var isPlaying = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('bgm-player', {
+        videoId: VIDEO_ID,
+        playerVars: {
+          'autoplay': 1,
+          'loop': 1,
+          'playlist': VIDEO_ID,
+          'controls': 0,
+          'mute': 1
+        },
+        events: {
+          'onReady': function(event) {
+            event.target.playVideo();
+          }
+        }
+      });
+    }
+
+    function toggleBGM() {
+      const btn = document.getElementById('bgm-toggle');
+      const status = document.getElementById('bgm-status');
+
+      if (!player || typeof player.playVideo !== 'function') return;
+
+      if (!isPlaying) {
+        player.unMute();
+        player.setVolume(50);
+        player.playVideo();
+        btn.innerText = '⏸ PAUSE';
+        status.innerText = '♪ ' + SONG_TITLE;
+        status.style.color = '#ddd';
+        isPlaying = true;
+      } else {
+        player.pauseVideo();
+        btn.innerText = '▶ PLAY';
+        status.innerText = 'PAUSED';
+        status.style.color = '#666';
+        isPlaying = false;
+      }
+    }
+  </script>
 
 </body>
 </html>
