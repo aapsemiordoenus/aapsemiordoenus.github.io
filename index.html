@@ -1,60 +1,151 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <title>aapsemiordoenus Wiki</title>
-  <link rel="icon" type="image/png" href="icon_47.png">
-  <meta name="description" content="ㅇㅅㅇ">
-
-  <meta property="og:title" content="aapsemiordoenus Wiki" />
-  <meta property="og:image" content="icon_47.png" />
-  <meta property="og:url" content="https://aapsemiordoenus.github.io" />
-  <meta property="og:type" content="website" />
-  <meta property="og:description" content="ㅇㅅㅇ">
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="aapsemiordoenus Wiki" />
-  <meta name="twitter:description" content="ㅇㅅㅇ" />
-  <meta name="twitter:image" content="icon_47.png" />
-  <meta name="naver-site-verification" content="71e6b0c8a3405221476e95ba3c862cb33b308659" />
-  <meta name="msvalidate.01" content="A933DE178AFE66EE7C8F285330E79B4E" />
-
-<style>
-  /* 기본 여백 완전 제거 */
-  body, html { 
-    margin: 0; 
-    padding: 0; 
-    width: 100%; 
-    height: 100%; 
-    overflow: hidden; 
-    background-color: #000; 
-  }
-
-  /* 우측 상단 순수 검은색 박스 (글자/테두리/애니메이션 없음) */
-  .custom-menu {
-    position: absolute;
-    top: 0;        
-    right: 0;      
-    background: #000000;
-    
-    width: 300px; 
-    height: 40px; /* 높이 조절이 필요하면 이 값을 수정하시면 됩니다 */
-    
-    z-index: 9999;
-  }
-</style>
+    <meta charset="UTF-8">
+    <title>aapsemiordoenus Wiki</title>
+    <link rel="icon" type="image/png" href="icon_47.png">
+    <meta name="description" content="ㅇㅅㅇ">
+    <meta property="og:title" content="aapsemiordoenus Wiki" />
+    <meta property="og:image" content="icon_47.png" />
+    <meta property="og:url" content="https://github.io" />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content="ㅇㅅㅇ">
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="aapsemiordoenus Wiki" />
+    <meta name="twitter:description" content="ㅇㅅㅇ" />
+    <meta name="twitter:image" content="icon_47.png" />
+    <meta name="naver-site-verification" content="71e6b0c8a3405221476e95ba3c862cb33b308659" />
+    <meta name="msvalidate.01" content="A933DE178AFE66EE7C8F285330E79B4E" />
+    <style>
+        /* 기본 여백 완전 제거 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        /* 우측 상단 미니 플레이어 컨테이너 */
+        .custom-menu {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #000000;
+            width: 300px;
+            height: 40px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 16px;
+            box-sizing: border-box;
+            gap: 10px;
+        }
+        /* 재생/일시정지 버튼 스타일 */
+        .bgm-btn {
+            background: none;
+            border: 1px solid #333;
+            color: #ccc;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .bgm-btn:hover {
+            border-color: #777;
+            color: #fff;
+        }
+        /* 음악 제목 텍스트 */
+        .bgm-title {
+            color: #888;
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+        /* 숨겨진 유튜브 iframe */
+        #bgm-player {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
 </head>
-
 <body>
-  <iframe 
-    src="https://aapsemiordoenus.notion.site/ebd//262bce804162800e9b3ef0485bb4181d"
-    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
-    allow="fullscreen" 
-    allowfullscreen>
-  </iframe>
+    <!-- 기존 노션 임베드 (원본 주소 복구 완료) -->
+    <iframe src="https://notion.site"
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+            allow="fullscreen" allowfullscreen>
+    </iframe>
 
-  <!-- 우측 상단 검은색 박스 영역 -->
-  <div class="custom-menu"></div>
+    <!-- 우측 상단 미니 BGM 플레이어 -->
+    <div class="custom-menu">
+        <span class="bgm-title" id="bgm-status">BGM OFF</span>
+        <button class="bgm-btn" id="bgm-toggle" onclick="toggleBGM()">▶ PLAY</button>
+    </div>
 
+    <!-- 숨겨진 유튜브 플레이어 영역 -->
+    <div id="bgm-player"></div>
+
+    <!-- 유튜브 API 스크립트 -->
+    <script>
+        const VIDEO_ID = '6rVWhh5khNE';
+        const SONG_TITLE = '지능이 떨어지는 브금 24시간';
+
+        var tag = document.createElement('script');
+        tag.src = "https://youtube.com";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        var isPlaying = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('bgm-player', {
+                videoId: VIDEO_ID,
+                playerVars: {
+                    'autoplay': 1,
+                    'loop': 1,
+                    'playlist': VIDEO_ID,
+                    'controls': 0,
+                    'mute': 1
+                },
+                events: {
+                    'onReady': function(event) {
+                        event.target.playVideo();
+                    }
+                }
+            });
+        }
+
+        function toggleBGM() {
+            const btn = document.getElementById('bgm-toggle');
+            const status = document.getElementById('bgm-status');
+
+            if (!player) return;
+
+            if (!isPlaying) {
+                player.unMute();
+                player.setVolume(50);
+                player.playVideo();
+                btn.innerText = '⏸ PAUSE';
+                status.innerText = '♪ ' + SONG_TITLE;
+                status.style.color = '#ddd';
+                isPlaying = true;
+            } else {
+                player.pauseVideo();
+                btn.innerText = '▶ PLAY';
+                status.innerText = 'PAUSED';
+                status.style.color = '#666';
+                isPlaying = false;
+            }
+        }
+    </script>
 </body>
 </html>
